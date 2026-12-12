@@ -18,6 +18,7 @@ export default function JsonLd() {
         "@type": "Person",
         "@id": personId,
         name: site.name,
+        alternateName: site.brand,
         url: site.url,
         jobTitle: site.jobTitle,
         email: `mailto:${site.email}`,

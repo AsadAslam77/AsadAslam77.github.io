@@ -1,4 +1,5 @@
 export const site = {
+    brand: "StackRise",
   name: "Muhammad Asad",
   title: "Muhammad Asad | Full Stack Developer",
   jobTitle: "Full Stack Developer",

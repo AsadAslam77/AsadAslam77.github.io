@@ -1,4 +1,3 @@
-
 import Container from "@/components/layout/Container";
 import Hero from "@/components/sections/Hero";
 import Statement from "@/components/sections/Statement";
@@ -8,19 +7,18 @@ import Process from "@/components/sections/Process";
 
 export default function Home() {
   return (
-    <>
-     
-      <main>
-        <Container>
-          <Hero />
-          <Statement />
-        </Container>
-        <Work />
-        <Services />
-        <Container>
-          <Process />
-        </Container>
-      </main>
-    </>
+    <main>
+      <Container size="medium">
+        <Hero />
+      </Container>
+      <Container>
+        <Statement />
+      </Container>
+      <Work />
+      <Services />
+      <Container>
+        <Process />
+      </Container>
+    </main>
   );
 }

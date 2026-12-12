@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { footer } from "@/content/footer";
 import { site } from "@/content/site";
-
+import Logo from "../brand/Logo";
 type FooterLink = {
   label: string;
   href: string;
@@ -72,7 +72,8 @@ export default function Footer() {
         {/* Columns */}
         <div className="mt-14 grid gap-10 border-t border-[var(--glass-border)] pt-12 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-12">
           <div className="sm:col-span-2 md:col-span-1">
-            <p className="font-display text-2xl font-medium">{site.name}</p>
+            {/* <p className="font-display text-2xl font-medium">{site.name}</p> */}
+                        <Logo />
             <p className="mt-3 max-w-[300px] text-muted">{footer.brandText}</p>
             <p className="mt-6 flex items-center gap-4 text-[15px] text-fg">
               <span aria-hidden className="glow-node mt-[3px] shrink-0" />
