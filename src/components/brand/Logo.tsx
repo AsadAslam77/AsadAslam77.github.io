@@ -1,21 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/content/site";
 
-export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
+export function LogoMark({ className = "h-11 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 44 44" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="stackrise-g" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" style={{ stopColor: "var(--accent)" }} />
-          <stop offset="1" style={{ stopColor: "var(--accent-soft)" }} />
-        </linearGradient>
-      </defs>
-      <g fill="url(#stackrise-g)">
-        <polygon points="2,40 9,31 31,31 24,40" />
-        <polygon points="7,26.5 14,17.5 36,17.5 29,26.5" />
-        <polygon points="12,13 19,4 41,4 34,13" />
-      </g>
-    </svg>
+    <Image
+      src="/images/logo-mark.png"
+      alt=""
+      width={198}
+      height={256}
+      priority
+      className={className}
+    />
   );
 }
 
