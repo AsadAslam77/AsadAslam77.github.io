@@ -48,22 +48,22 @@ export default function Hero() {
           <path d="M3 9C80 3 200 2 357 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
 
-        <div className="fade-up mt-8 flex flex-wrap gap-3 sm:gap-4" style={delay(0.5)}>
+              <div className="fade-up mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4" style={delay(0.5)}>
           <Link
             href={hero.primaryCta.href}
-            className="btn-glow inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 font-medium !text-on-accent no-underline transition-transform duration-200 hover:-translate-y-0.5"
+            className="btn-glow inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 py-3.5 text-[15px] font-medium !text-on-accent no-underline transition-transform duration-200 hover:-translate-y-0.5 sm:gap-2.5 sm:px-7 sm:text-base"
           >
             {hero.primaryCta.label}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="hidden min-[400px]:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 17L17 7M8 7h9v9" />
             </svg>
           </Link>
           <Link
             href={hero.secondaryCta.href}
-            className="glass inline-flex items-center gap-2.5 rounded-full bg-ghost px-7 py-3.5 font-medium !text-fg no-underline transition-transform duration-200 hover:-translate-y-0.5"
+            className="glass inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ghost px-4 py-3.5 text-[15px] font-medium !text-fg no-underline transition-transform duration-200 hover:-translate-y-0.5 sm:gap-2.5 sm:px-7 sm:text-base"
           >
             {hero.secondaryCta.label}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="hidden min-[400px]:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
               <path d="M8.5 12h.01M12 12h.01M15.5 12h.01" />
             </svg>
