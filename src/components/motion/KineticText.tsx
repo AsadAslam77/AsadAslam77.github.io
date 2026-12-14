@@ -4,16 +4,27 @@ import { useEffect, useRef } from "react";
 
 type Props = {
   text: string;
-  as?: "h2" | "p";
-  tone?: "fg" | "muted"; // the colour the letters settle into
   className?: string;
 };
 
-const BAND = 14; // letters that are mid-transition at once
-const LEVELS = 16; // dither density steps per stage (4x4 Bayer)
+const LEVELS = 16; // dither density steps (4x4 Bayer matrix)
+const BAND = 0.3; // width of the transition band, as a fraction of the text width
+const LAG = 0.14; // how far each lower line trails the one above (makes the diagonal edge)
+
+// Stages a letter passes through as the wave crosses it, measured off the reference clip:
+// rest grey -> accent speckle builds -> SOLID accent -> foreground eats the accent -> done.
+const A_END = 0.56; // accent pixels finish covering the letter here
+const B_START = 0.69; // foreground starts here; the gap A_END..B_START is the solid-accent hold
+const CELL_RATIO = 0.025; // dither pixel size as a fraction of the font size
+const GLOW_STEPS = 8; // quantisation for the glow behind the wave
 
 // 4x4 Bayer ordered-dither matrix, row by row. A cell is "on" when its value < level.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ramp = (p: number, s: number, e: number) => clamp01((p - s) / (e - s));
+const pulse = (p: number, s: number, peak: number, e: number) =>
+  p < peak ? ramp(p, s, peak) : 1 - ramp(p, peak, e);
 
 function maskFor(level: number) {
   let d = "";
@@ -24,7 +35,7 @@ function maskFor(level: number) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-export default function KineticText({ text, as = "h2", tone = "fg", className = "" }: Props) {
+export default function KineticText({ text, className = "" }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -55,41 +66,35 @@ export default function KineticText({ text, as = "h2", tone = "fg", className = 
       if (!n) return;
 
       const MASKS = Array.from({ length: LEVELS + 1 }, (_, l) => maskFor(l));
+
+      // Each letter repeats itself in its overlays, and gets a layer for the background speckle
       chars.forEach((c) => {
-        c.dataset.c = c.textContent ?? ""; // the overlays repeat this letter
+        c.dataset.c = c.textContent ?? "";
+        c.insertAdjacentHTML("afterbegin", '<i class="kt-bg"></i>');
       });
 
-      // Line the dither grid up across letters so the checkerboard is continuous
-      const align = () => {
-        const cell = parseFloat(getComputedStyle(el).getPropertyValue("--kt-cell")) || 3;
-        const tile = cell * 4;
-        const root = el.getBoundingClientRect();
-        chars.forEach((c) => {
-          const r = c.getBoundingClientRect();
-          const x = (((r.left - root.left) % tile) + tile) % tile;
-          const y = (((r.top - root.top) % tile) + tile) % tile;
-          c.style.setProperty("--ox", `${-x}px`);
-          c.style.setProperty("--oy", `${-y}px`);
-        });
+      const keys: number[] = new Array(n).fill(0); // when the wave reaches each letter
+      const last: number[] = new Array(n).fill(-1);
+      const state = { p: 0 };
+      let keyMax = 1;
+
+      const flag = (c: HTMLElement, k: "a" | "b", level: number, v: string) => {
+        if (level > 0) {
+          c.dataset[k] = "1";
+          c.style.setProperty(v, MASKS[level]);
+        } else delete c.dataset[k];
       };
 
-      // Paint every letter for a given scroll progress (0 to 1). Only touches letters that changed.
-      const last: number[] = Array(n).fill(-1);
+      // Paint every letter for a scroll progress P (0 to 1). Only letters whose look changed are touched.
       const paint = (P: number) => {
-        const front = P * (n + BAND);
+        const front = P * (keyMax + BAND);
         for (let i = 0; i < n; i++) {
-          const p = Math.min(1, Math.max(0, (front - i) / BAND));
-          let a = 0;
-          let b = 0;
+          const p = clamp01((front - keys[i]) / BAND);
           const done = p >= 1;
-          if (!done) {
-            if (p < 0.5) a = Math.round(p * 2 * LEVELS);
-            else {
-              a = LEVELS;
-              b = Math.round((p - 0.5) * 2 * LEVELS);
-            }
-          }
-          const key = done ? 1000 : a * 20 + b;
+          const a = done ? 0 : Math.round(ramp(p, 0.02, A_END) * LEVELS); // accent pixels
+          const b = done ? 0 : Math.round(ramp(p, B_START, 1) * LEVELS); // foreground pixels
+          const g = done ? 0 : Math.round(pulse(p, 0, 0.45, 1) * GLOW_STEPS); // glow behind the wave
+          const key = done ? 1 << 15 : (a << 10) | (b << 5) | g;
           if (key === last[i]) continue;
           last[i] = key;
 
@@ -98,37 +103,71 @@ export default function KineticText({ text, as = "h2", tone = "fg", className = 
             c.dataset.s = "done";
             delete c.dataset.a;
             delete c.dataset.b;
+            delete c.dataset.g;
             continue;
           }
           delete c.dataset.s;
-          if (a > 0) {
-            c.dataset.a = "1";
-            c.style.setProperty("--ma", MASKS[a]);
-          } else delete c.dataset.a;
-          if (b > 0) {
-            c.dataset.b = "1";
-            c.style.setProperty("--mb", MASKS[b]);
-          } else delete c.dataset.b;
+          flag(c, "a", a, "--ma");
+          flag(c, "b", b, "--mb");
+          if (g > 0) {
+            c.dataset.g = "1";
+            c.style.setProperty("--kg", String(g / GLOW_STEPS));
+          } else delete c.dataset.g;
         }
       };
 
-      align();
-      paint(0);
+      // Work out each letter's position (for the diagonal wave) and line up the dither grid
+      const measure = () => {
+        // The reference keeps the dither pixel proportional to the type, so the grain
+        // reads the same at every breakpoint instead of getting finer as the text grows.
+        const fontSize = parseFloat(getComputedStyle(el).fontSize) || 48;
+        const cell = Math.max(1, Math.round(fontSize * CELL_RATIO));
+        el.style.setProperty("--kt-cell", `${cell}px`);
+        const tile = cell * 4;
+        const root = el.getBoundingClientRect();
+        const rects = chars.map((c) => c.getBoundingClientRect());
+        const W = Math.max(1, ...rects.map((r) => r.right - root.left));
+
+        const lineTops: number[] = [];
+        const lineOf = rects.map((r) => {
+          const t = r.top - root.top;
+          let idx = lineTops.findIndex((lt) => Math.abs(lt - t) < r.height * 0.5);
+          if (idx === -1) {
+            lineTops.push(t);
+            idx = lineTops.length - 1;
+          }
+          return idx;
+        });
+
+        keyMax = 1 + LAG * Math.max(0, lineTops.length - 1);
+        chars.forEach((c, i) => {
+          const r = rects[i];
+          const x = r.left - root.left;
+          const y = r.top - root.top;
+          keys[i] = (x + r.width / 2) / W + lineOf[i] * LAG;
+          c.style.setProperty("--ox", `${-(((x % tile) + tile) % tile)}px`);
+          c.style.setProperty("--oy", `${-(((y % tile) + tile) % tile)}px`);
+        });
+
+        last.fill(-1);
+        paint(state.p);
+      };
+
+      measure();
 
       // scrub: true ties the progress to the scrollbar, in both directions
-      const state = { p: 0 };
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 30%", scrub: true },
       });
       tl.to(state, { p: 1, ease: "none", duration: 1, onUpdate: () => paint(state.p) });
 
       const ro = new ResizeObserver(() => {
-        align();
+        measure();
         ScrollTrigger.refresh();
       });
       ro.observe(el);
       document.fonts?.ready.then(() => {
-        align();
+        measure();
         ScrollTrigger.refresh();
       });
 
@@ -146,26 +185,12 @@ export default function KineticText({ text, as = "h2", tone = "fg", className = 
     };
   }, [text]);
 
-  const style = tone === "muted" ? ({ "--kt-final": "var(--muted)" } as React.CSSProperties) : undefined;
-
-  const animated = (
-    <span ref={ref} aria-hidden="true" className="kinetic" style={style}>
-      {text}
-    </span>
-  );
-
   // The real text stays in the HTML once for search engines, and screen readers read it whole
-  if (as === "h2") {
-    return (
-      <h2 aria-label={text} className={className}>
-        {animated}
-      </h2>
-    );
-  }
   return (
-    <p className={className}>
-      <span className="sr-only">{text}</span>
-      {animated}
-    </p>
+    <h2 aria-label={text} className={className}>
+      <span ref={ref} aria-hidden="true" className="kinetic">
+        {text}
+      </span>
+    </h2>
   );
 }

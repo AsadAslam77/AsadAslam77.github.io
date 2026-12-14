@@ -7,16 +7,12 @@ export default function Statement() {
   return (
     <section className="pb-24 pt-4 md:pb-32">
       <KineticText
-        as="h2"
         text={statement.headline}
-        className="max-w-[1000px] font-display text-4xl font-medium leading-[1.04] tracking-[-0.03em] sm:text-5xl md:text-6xl xl:text-[84px]"
+        className="max-w-[1100px] font-display text-[40px] font-bold uppercase leading-[0.98] tracking-[-0.035em] sm:text-6xl md:text-7xl xl:text-[88px]"
       />
-      <KineticText
-        as="p"
-        tone="muted"
-        text={statement.body}
-        className="mt-8 max-w-[640px] text-lg sm:text-xl md:mt-10"
-      />
+      <RevealOnView delay={0.05}>
+        <p className="mt-8 max-w-[640px] text-lg text-muted sm:text-xl md:mt-10">{statement.body}</p>
+      </RevealOnView>
       <RevealOnView delay={0.1} className="mt-10 flex flex-wrap gap-3">
         {statement.stack.map((s) => (
           <Chip key={s}>{s}</Chip>
