@@ -542,3 +542,64 @@ section[id] {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+/* ---------- Scroll-linked kinetic text: Bayer dither wipe ---------- */
+.kinetic {
+  --kt-final: var(--fg);
+  --kt-rest: var(--muted);
+  --kt-cell: 3px; /* size of one dither pixel */
+  color: var(--kt-rest);
+}
+@supports (color: color-mix(in srgb, red 20%, blue)) {
+  .kinetic {
+    --kt-rest: color-mix(in srgb, var(--fg) 22%, var(--bg));
+  }
+}
+@media (max-width: 639px) {
+  .kinetic {
+    --kt-cell: 2px;
+  }
+}
+.kinetic[data-static] {
+  color: var(--kt-final);
+}
+
+.kinetic .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.kinetic .char {
+  position: relative;
+  display: inline-block;
+  color: var(--kt-rest);
+}
+.kinetic .char[data-s="done"] {
+  color: var(--kt-final);
+}
+
+/* Two pixel-masked copies of each letter sit on top of the muted one */
+.kinetic .char[data-a]::before,
+.kinetic .char[data-b]::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: calc(var(--kt-cell) * 4) calc(var(--kt-cell) * 4);
+  mask-size: calc(var(--kt-cell) * 4) calc(var(--kt-cell) * 4);
+  -webkit-mask-position: var(--ox, 0px) var(--oy, 0px);
+  mask-position: var(--ox, 0px) var(--oy, 0px);
+}
+.kinetic .char[data-a]::before {
+  color: var(--accent);
+  -webkit-mask-image: var(--ma);
+  mask-image: var(--ma);
+}
+.kinetic .char[data-b]::after {
+  color: var(--kt-final);
+  -webkit-mask-image: var(--mb);
+  mask-image: var(--mb);
+}

@@ -1,19 +1,23 @@
 import Chip from "@/components/ui/Chip";
+import KineticText from "@/components/motion/KineticText";
 import RevealOnView from "@/components/motion/RevealOnView";
 import { statement } from "@/content/statement";
 
 export default function Statement() {
   return (
-    <section className="pb-20 md:pb-28">
-      <RevealOnView>
-        <p className="max-w-[900px] font-display text-3xl font-medium leading-[1.15] tracking-[-0.02em] sm:text-4xl md:text-5xl lg:text-[52px]">
-          {statement.headline}
-        </p>
-      </RevealOnView>
-      <RevealOnView delay={0.1}>
-        <p className="mt-6 max-w-[560px] text-lg text-muted sm:text-xl">{statement.body}</p>
-      </RevealOnView>
-      <RevealOnView delay={0.2} className="mt-9 flex flex-wrap gap-3">
+    <section className="pb-24 pt-4 md:pb-32">
+      <KineticText
+        as="h2"
+        text={statement.headline}
+        className="max-w-[1000px] font-display text-4xl font-medium leading-[1.04] tracking-[-0.03em] sm:text-5xl md:text-6xl xl:text-[84px]"
+      />
+      <KineticText
+        as="p"
+        tone="muted"
+        text={statement.body}
+        className="mt-8 max-w-[640px] text-lg sm:text-xl md:mt-10"
+      />
+      <RevealOnView delay={0.1} className="mt-10 flex flex-wrap gap-3">
         {statement.stack.map((s) => (
           <Chip key={s}>{s}</Chip>
         ))}
