@@ -552,6 +552,10 @@ section[id] {
   --kt-glow: var(--accent);
   --kt-cell: 2px; /* dither pixel; KineticText overwrites this from the font size */
   color: var(--kt-rest);
+  /* Must be a block: ResizeObserver reports a zero content box for non-replaced
+     inline elements, so a re-wrap would never trigger a re-measure and the wave
+     would scatter into disconnected patches. */
+  display: block;
 }
 @supports (color: color-mix(in srgb, red 20%, blue)) {
   .kinetic {
@@ -610,15 +614,15 @@ section[id] {
 .kinetic .kt-bg {
   display: none;
   position: absolute;
-  inset: -0.38em -0.26em;
+  inset: -0.30em -0.20em;
   z-index: -1;
   pointer-events: none;
   opacity: var(--kg, 0);
   background: radial-gradient(
-    62% 56% at 50% 50%,
-    color-mix(in srgb, var(--kt-glow) 34%, transparent) 0%,
-    color-mix(in srgb, var(--kt-glow) 13%, transparent) 48%,
-    transparent 74%
+    58% 52% at 50% 50%,
+    color-mix(in srgb, var(--kt-glow) 26%, transparent) 0%,
+    color-mix(in srgb, var(--kt-glow) 10%, transparent) 46%,
+    transparent 72%
   );
 }
 .kinetic .char[data-g] > .kt-bg {

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 
 type Props = {
   text: string;
+  as?: "h2" | "p"; // one <h2> per section, so body copy renders as <p>
+  tone?: "fg" | "muted"; // the colour the letters settle into
   className?: string;
 };
 
@@ -35,7 +37,7 @@ function maskFor(level: number) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-export default function KineticText({ text, className = "" }: Props) {
+export default function KineticText({ text, as = "h2", tone = "fg", className = "" }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -161,9 +163,18 @@ export default function KineticText({ text, className = "" }: Props) {
       });
       tl.to(state, { p: 1, ease: "none", duration: 1, onUpdate: () => paint(state.p) });
 
+      // Any change to this element's own box means the text re-wrapped, which invalidates
+      // every key - so re-measure. Note this does NOT fire when a mobile address bar
+      // slides away: that changes the viewport height, not the element's height.
+      // .kinetic is display:block so the observer actually sees a box (inline elements
+      // report a zero content box and the callback never runs).
+      let raf = 0;
       const ro = new ResizeObserver(() => {
-        measure();
-        ScrollTrigger.refresh();
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          measure();
+          ScrollTrigger.refresh();
+        });
       });
       ro.observe(el);
       document.fonts?.ready.then(() => {
@@ -172,6 +183,7 @@ export default function KineticText({ text, className = "" }: Props) {
       });
 
       cleanup = () => {
+        cancelAnimationFrame(raf);
         ro.disconnect();
         tl.scrollTrigger?.kill();
         tl.kill();
@@ -185,12 +197,27 @@ export default function KineticText({ text, className = "" }: Props) {
     };
   }, [text]);
 
-  // The real text stays in the HTML once for search engines, and screen readers read it whole
+  const style = tone === "muted" ? ({ "--kt-final": "var(--muted)" } as React.CSSProperties) : undefined;
+
+  const animated = (
+    <span ref={ref} aria-hidden="true" className="kinetic" style={style}>
+      {text}
+    </span>
+  );
+
+  // The real text stays in the HTML once for search engines, and screen readers read it whole.
+  // aria-label carries it on the heading; a <p> is not a labellable element, so it needs sr-only.
+  if (as === "p") {
+    return (
+      <p className={className}>
+        <span className="sr-only">{text}</span>
+        {animated}
+      </p>
+    );
+  }
   return (
     <h2 aria-label={text} className={className}>
-      <span ref={ref} aria-hidden="true" className="kinetic">
-        {text}
-      </span>
+      {animated}
     </h2>
   );
 }

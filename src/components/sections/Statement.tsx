@@ -10,9 +10,14 @@ export default function Statement() {
         text={statement.headline}
         className="max-w-[1100px] font-display text-[40px] font-bold uppercase leading-[0.98] tracking-[-0.035em] sm:text-6xl md:text-7xl xl:text-[88px]"
       />
-      <RevealOnView delay={0.05}>
-        <p className="mt-8 max-w-[640px] text-lg text-muted sm:text-xl md:mt-10">{statement.body}</p>
-      </RevealOnView>
+      {/* Same display face, caps and weight as the headline, about half the size.
+          Hierarchy comes from scale and the muted settle colour, not a different font. */}
+      <KineticText
+        text={statement.body}
+        as="p"
+        tone="muted"
+        className="mt-8 max-w-[900px] font-display text-[22px] font-bold uppercase leading-[1.04] tracking-[-0.03em] sm:text-[30px] md:mt-10 md:text-[36px] xl:text-[44px]"
+      />
       <RevealOnView delay={0.1} className="mt-10 flex flex-wrap gap-3">
         {statement.stack.map((s) => (
           <Chip key={s}>{s}</Chip>
