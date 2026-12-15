@@ -10,6 +10,7 @@ export const projects: Project[] = [
     tech: ["Shopify Hydrogen", "React", "TypeScript", "Tailwind"],
     href: "https://wajood.us",
     hrefLabel: "wajood.us",
+        image: "/images/projects/hero.webp",
     imageAlt: "Wajood storefront home page",
     placeholder: "[Screenshot: wajood-home.png]",
   },
