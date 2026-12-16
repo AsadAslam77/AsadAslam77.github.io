@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { Service } from "@/types/service";
 
 const pad = (n: number) => String(n + 1).padStart(2, "0");
@@ -42,7 +43,7 @@ function Visual({ s, compact }: { s: Service; compact?: boolean }) {
 }
 
 export default function ServiceShowcase({ items }: { items: Service[] }) {
-  const [active, setActive] = useState(0); // the first service is selected by default
+  const [active, setActive] = useState(0); // desktop: the first service is selected by default
 
   // Links like /#service-online-stores select that row
   useEffect(() => {
@@ -70,8 +71,9 @@ export default function ServiceShowcase({ items }: { items: Service[] }) {
               key={s.slug}
               id={`service-${s.slug}`}
               onMouseEnter={() => setActive(i)}
-              // On desktop py-2.5 is the gap between the active card and the lines around it
-              className={`scroll-mt-28 border-b border-[var(--glass-border)] py-0 transition-colors duration-300 lg:py-2.5 ${
+              // relative: the title link stretches over the whole row, so the entire row is clickable.
+              // On desktop py-2.5 is the gap between the active card and the lines around it.
+              className={`relative scroll-mt-28 border-b border-[var(--glass-border)] transition-colors duration-300 lg:py-2.5 ${
                 on ? "lg:border-transparent" : ""
               }`}
             >
@@ -84,9 +86,7 @@ export default function ServiceShowcase({ items }: { items: Service[] }) {
                   {/* Phones and tablets: small thumbnail on the left */}
                   <div
                     aria-hidden
-                    className={`relative row-span-2 h-[76px] w-[60px] self-center overflow-hidden rounded-xl transition-shadow duration-300 lg:hidden ${
-                      on ? "ring-2 ring-accent ring-offset-2 ring-offset-[var(--bg)]" : ""
-                    }`}
+                    className="relative h-[76px] w-[60px] self-center overflow-hidden rounded-xl lg:hidden"
                     style={{ backgroundColor: tones[i % tones.length] }}
                   >
                     <Visual s={s} compact />
@@ -101,35 +101,42 @@ export default function ServiceShowcase({ items }: { items: Service[] }) {
                     {pad(i)}
                   </span>
 
+                  {/* The title is the link to the service page */}
                   <h3 className="min-w-0 break-words font-display text-[32px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-5xl xl:col-start-2 xl:row-start-1 xl:text-[clamp(38px,3vw,56px)]">
-                    <button
-                      type="button"
-                      onClick={() => setActive(i)}
+                    <Link
+                      href={`/services/${s.slug}/`}
                       onFocus={() => setActive(i)}
-                      aria-pressed={on}
-                      aria-controls="service-preview"
-                      className="w-full cursor-pointer text-left outline-none decoration-accent decoration-4 underline-offset-8 focus-visible:underline"
+                      className="flex w-full items-center justify-between gap-3 decoration-accent decoration-4 underline-offset-8 outline-none no-underline !text-inherit after:absolute after:inset-0 after:content-[''] focus-visible:underline"
                     >
-                      {s.title}
-                    </button>
-                  </h3>
-
-                  {/* Description: opens when tapped on phones, always shown from 1024px */}
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none lg:grid-rows-[1fr] xl:col-start-3 xl:row-start-1 ${
-                      on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
-                  >
-                    <div className="min-h-0 overflow-hidden">
-                      <p
-                        className={`pt-3 text-base leading-relaxed text-muted xl:pt-0 xl:text-lg ${
-                          on ? "lg:text-inherit lg:opacity-85" : ""
+                      <span>{s.title}</span>
+                      <svg
+                        aria-hidden
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`shrink-0 text-muted transition-opacity duration-300 ${
+                          on ? "lg:text-inherit lg:opacity-100" : "lg:opacity-0"
                         }`}
                       >
-                        {s.description}
-                      </p>
-                    </div>
-                  </div>
+                        <path d="M7 17L17 7M8 7h9v9" />
+                      </svg>
+                    </Link>
+                  </h3>
+
+                  {/* Description: shown from 1024px. On phones it stays in the page for search engines and
+                      screen readers but is not shown, as in the compact list design. */}
+                  <p
+                    className={`text-base leading-relaxed text-muted max-lg:sr-only lg:col-start-2 lg:pt-3 xl:col-start-3 xl:row-start-1 xl:pt-0 xl:text-lg ${
+                      on ? "lg:text-inherit lg:opacity-85" : ""
+                    }`}
+                  >
+                    {s.description}
+                  </p>
                 </div>
               </div>
             </li>
