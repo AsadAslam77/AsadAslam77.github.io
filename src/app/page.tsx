@@ -3,6 +3,7 @@ import Hero from "@/components/sections/Hero";
 import Statement from "@/components/sections/Statement";
 import Work from "@/components/sections/Work";
 import Services from "@/components/sections/Services";
+import About from "@/components/sections/About";
 import Process from "@/components/sections/Process";
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
       </Container>
       <Work />
       <Services />
+      <About />
       <Container>
         <Process />
       </Container>
