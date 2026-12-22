@@ -125,24 +125,24 @@ export default function Resume() {
               ))}
 
               <div
-                className={`group grid gap-2 border-b py-5 sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-0 sm:py-6 md:py-6 ${line}`}
-              >
-                <dt className="text-sm uppercase tracking-wide text-muted transition-colors duration-300 sm:text-lg sm:normal-case sm:tracking-normal group-hover:text-accent-soft">
-                  {resume.toolsLabel}
-                </dt>
-                <dd className="sm:pl-8">
-                  <ul className="flex flex-wrap gap-2 sm:gap-2.5">
-                    {resume.tools.map((t) => (
-                      <li
-                        key={t}
-                        className={`rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent-soft sm:px-4 sm:py-2 sm:text-[15px] ${line}`}
-                      >
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
+  className={`group grid gap-2 border-b py-5 sm:grid-cols-[80px_minmax(0,1fr)] sm:gap-0 sm:py-6 md:py-6 ${line}`}
+>
+  <dt className="text-sm uppercase tracking-wide text-muted transition-colors duration-300 sm:text-lg sm:normal-case sm:tracking-normal group-hover:text-accent-soft">
+    {resume.toolsLabel}
+  </dt>
+  <dd className="sm:pl-8">
+    <ul className="flex flex-wrap gap-2 sm:gap-2.5">
+      {resume.tools.map((t) => (
+        <li
+          key={t}
+          className={`rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent-soft sm:px-4 sm:py-2 sm:text-[15px] ${line}`}
+        >
+          {t}
+        </li>
+      ))}
+    </ul>
+  </dd>
+</div>
             </dl>
           </RevealOnView>
         </div>
