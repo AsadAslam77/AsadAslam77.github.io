@@ -18,11 +18,12 @@ export default function Home() {
       </Container>
       <Work />
       <Services />
-      <About />
-      <Resume />
-      <Container>
+       <Container>
         <Process />
       </Container>
+      <About />
+      <Resume />
+     
     </main>
   );
 }

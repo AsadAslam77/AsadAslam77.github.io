@@ -18,4 +18,5 @@ export type Service = {
 export type ProcessStep = {
   title: string;
   text: string;
+  gets: string;
 };
