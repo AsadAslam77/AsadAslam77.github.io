@@ -1,12 +1,13 @@
 import { site } from "./site";
 
 export const footer = {
-  cta: {
-    title: "Let’s build something people use.",
+      cta: {
+    lead: "Your next project starts with",
+    accent: "one short email.",
     text: "Tell me about your project and I’ll reply with a clear plan and quote.",
     email: site.email,
-    primary: { label: "Hire me", href: "/#contact" },
-    secondary: { label: "Download CV", href: site.cvUrl },
+    availability: "Open to freelance projects and full-time roles",
+    primary: { label: "Write to me", href: "/contact/" },
   },
   brandText:
     "Full stack developer building web apps, online stores and mobile apps, from interface to database.",
