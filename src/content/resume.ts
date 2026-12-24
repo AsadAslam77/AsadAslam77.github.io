@@ -6,7 +6,7 @@ export const resume = {
     name: "Muhammad Asad Aslam",
     headline: "Full-Stack Developer building modern web, eCommerce, and mobile experiences",
     download: { label: "Download CV", href: site.cvUrl },
-    view: { label: "View online", href: "/experience/" },
+      view: { label: "View online", href: site.cvUrl },
     meta: ["PDF", "Software Development", "Pakistan"],
   },
   rows: [

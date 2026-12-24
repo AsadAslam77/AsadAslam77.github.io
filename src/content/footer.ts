@@ -13,13 +13,13 @@ export const footer = {
     "Full stack developer building web apps, online stores and mobile apps, from interface to database.",
   availability: "Open to freelance projects and full-time roles",
   columns: [
-    {
+       {
       title: "Site",
       links: [
         { label: "Work", href: "/#work" },
         { label: "Services", href: "/#services" },
-        { label: "Experience", href: "/experience/" },
-        { label: "Contact", href: "/#contact" },
+        { label: "About", href: "/#about" },
+        { label: "Contact", href: "/contact/" },
       ],
     },
     {

@@ -72,15 +72,17 @@ export default function Resume() {
                     </svg>
                     {card.download.label}
                   </a>
-                  <Link
+                                   <a
                     href={card.view.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 border-b border-white/70 pb-0.5 !text-[#F4FBF7] no-underline transition-colors hover:border-[#FCD34D] hover:!text-[#FCD34D]"
                   >
                     {card.view.label}
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M7 17L17 7M8 7h9v9" />
                     </svg>
-                  </Link>
+                  </a>
                 </div>
 
                 <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/10 pt-5 text-sm text-[#9DB0A6]">
