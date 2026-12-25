@@ -166,6 +166,34 @@ section[id] {
   .fade-up, .fade-soft, .fade-left, .glow-in { animation: none; }
 }
 
+/* ---------- Scroll reveal (RevealOnView) ---------- */
+/* Visible by DEFAULT. The reveal is opt-in, so a slow bundle, an unsupported
+   browser or a failed script can never leave a section invisible. The old
+   Framer Motion version shipped opacity:0 in the HTML and needed hydration
+   before anything appeared, which hid the Work/Services/About headings until
+   the whole page had loaded. Everything here is CSS: no JS, no hydration.
+   `cover` (not `entry`) is deliberate - its range is always reachable, even
+   for a block taller than the viewport, so nothing can get stuck hidden. */
+.reveal {
+  --reveal-y: 18px;
+  --reveal-shift: 0%;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: cover var(--reveal-shift) cover calc(30% + var(--reveal-shift));
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from { opacity: 0; translate: 0 var(--reveal-y); }
+  to   { opacity: 1; translate: none; }
+}
+
 /* ---------- Preview surfaces ---------- */
 
 /* Preview frame (gradient border, dotted background, glow) */
