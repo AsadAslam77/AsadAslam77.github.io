@@ -2,7 +2,9 @@ import type { Service } from "@/types/service";
 
 export const servicesIntro = {
   eyebrow: "Services",
-  title: "Web, mobile and commerce. Built end to end.",
+  title: "Five things I do well",
+  text: "One developer from the first call to launch day and after: design, build and support.",
+  cta: { label: "Start a project", href: "/contact/" },
 } as const;
 
 export const services: Service[] = [
@@ -18,6 +20,7 @@ export const services: Service[] = [
     cta: { label: "Start a web project", href: "#contact" },
     preview: "web",
     caption: ["One codebase", "Every screen size →"],
+    image: "/images/services/web-development.png", 
     imageAlt: "A website built with Next.js shown on desktop and phone",
   },
   {
@@ -32,6 +35,7 @@ export const services: Service[] = [
     cta: { label: "Plan a store", href: "#contact" },
     preview: "store",
     caption: ["Shopify and Hydrogen", "Ready to sell →"],
+      image: "/images/services/online-stores.png", 
     imageAlt: "An online store built on Shopify shown on desktop and phone",
   },
   {
@@ -50,6 +54,7 @@ export const services: Service[] = [
     cta: { label: "Discuss an app", href: "#contact" },
     preview: "mobile",
     caption: ["React Native and Expo", "iOS and Android →"],
+    image: "/images/services/mobile-apps.png",
     imageAlt: "A mobile app built with React Native shown on two phones",
   },
   {
@@ -64,6 +69,7 @@ export const services: Service[] = [
     cta: { label: "Build a dashboard", href: "#contact" },
     preview: "backend",
     caption: ["Firebase and Node.js", "Built for your team →"],
+    image: "/images/services/backends-admin-panels.png",
     imageAlt: "An admin dashboard with a sidebar, charts and a data table",
   },
   {
@@ -82,6 +88,7 @@ export const services: Service[] = [
     cta: { label: "Add AI to my product", href: "#contact" },
     preview: "ai",
     caption: ["OpenAI API", "Inside your product →"],
+     image: "/images/services/ai-features.png", 
     imageAlt: "An AI assistant suggesting products in a chat interface",
   },
 ];

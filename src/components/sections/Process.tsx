@@ -1,28 +1,31 @@
 import RevealOnView from "@/components/motion/RevealOnView";
+import ProcessTimeline from "./ProcessTimeline";
 import { processIntro, processSteps } from "@/content/process";
 
 export default function Process() {
   return (
-    <section id="process" className="pb-20 md:pb-28">
+    <section id="process" aria-labelledby="process-title" className="pb-24 pt-8 md:pb-32">
       <RevealOnView>
-        <h2 className="mb-8 font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-4xl md:text-[44px]">
-          {processIntro.title}
-        </h2>
+        <p className="flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-muted">
+          <span aria-hidden className="inline-block h-5 w-2 -skew-x-12 bg-highlight" />
+          {processIntro.eyebrow}
+        </p>
+        <div className="mt-6 grid items-end gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
+          <h2
+            id="process-title"
+            className="font-display text-[clamp(44px,6.5vw,96px)] font-bold leading-[0.95] tracking-[-0.05em]"
+          >
+            {processIntro.title}
+          </h2>
+          <p className="max-w-[420px] text-lg text-muted sm:text-xl lg:ml-auto lg:text-right">
+            {processIntro.text}
+          </p>
+        </div>
       </RevealOnView>
 
-      <ol className="grid gap-6 md:grid-cols-3">
-        {processSteps.map((step, i) => (
-          <RevealOnView key={step.title} delay={i * 0.1}>
-            <li className="glass h-full list-none rounded-3xl p-7">
-              <span className="font-display text-[44px] font-bold leading-none text-accent-soft">
-                {i + 1}
-              </span>
-              <h3 className="mb-2 mt-3 text-xl font-medium">{step.title}</h3>
-              <p className="text-muted">{step.text}</p>
-            </li>
-          </RevealOnView>
-        ))}
-      </ol>
+      <div className="mt-12 md:mt-16">
+        <ProcessTimeline steps={processSteps} />
+      </div>
     </section>
   );
 }

@@ -471,3 +471,184 @@ section[id] {
     animation: node-ripple 2.4s ease-out infinite;
   }
 }
+
+/* Theme switch (track with sliding knob) */
+.theme-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 68px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  cursor: pointer;
+}
+.theme-switch svg { position: relative; z-index: 1; transition: color 0.3s; }
+.theme-switch .ts-moon { color: var(--on-accent); }
+.theme-switch .ts-sun { color: var(--muted); }
+.theme-knob {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="light"] .theme-knob { transform: translateX(28px); }
+:root[data-theme="light"] .theme-switch .ts-moon { color: var(--muted); }
+:root[data-theme="light"] .theme-switch .ts-sun { color: var(--on-accent); }
+
+/* Glowing primary button */
+.btn-glow {
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+/* Hero portrait composition */
+.hero-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+}
+.hero-arc {
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 26%, transparent),
+    color-mix(in srgb, var(--accent) 6%, transparent) 72%,
+    transparent 100%
+  );
+}
+.hero-ring {
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.hero-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+/* ---------- Scroll-linked kinetic text: Bayer dither wipe ---------- */
+.kinetic {
+  --kt-final: var(--fg);
+  --kt-rest: var(--muted);
+  /* Palette tokens, so the wipe follows the theme. --accent-soft is the one that
+     stays legible as green text in both themes (see the light-mode contrast rule). */
+  --kt-accent: var(--accent-soft);
+  --kt-glow: var(--accent);
+  --kt-cell: 2px; /* dither pixel; KineticText overwrites this from the font size */
+  color: var(--kt-rest);
+  /* Must be a block: ResizeObserver reports a zero content box for non-replaced
+     inline elements, so a re-wrap would never trigger a re-measure and the wave
+     would scatter into disconnected patches. */
+  display: block;
+}
+@supports (color: color-mix(in srgb, red 20%, blue)) {
+  .kinetic {
+    --kt-rest: color-mix(in srgb, var(--fg) 22%, var(--bg));
+  }
+}
+.kinetic[data-static] {
+  color: var(--kt-final);
+}
+
+.kinetic .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.kinetic .char {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  color: var(--kt-rest);
+}
+.kinetic .char[data-s="done"] {
+  color: var(--kt-final);
+}
+
+/* Accent pixels over the muted letter, then foreground pixels over the accent.
+   Both overlays share one pixel grid so the checkerboard stays continuous. */
+.kinetic .char[data-a]::before,
+.kinetic .char[data-b]::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: calc(var(--kt-cell) * 4) calc(var(--kt-cell) * 4);
+  mask-size: calc(var(--kt-cell) * 4) calc(var(--kt-cell) * 4);
+  -webkit-mask-position: var(--ox, 0px) var(--oy, 0px);
+  mask-position: var(--ox, 0px) var(--oy, 0px);
+}
+.kinetic .char[data-a]::before {
+  color: var(--kt-accent);
+  -webkit-mask-image: var(--ma);
+  mask-image: var(--ma);
+}
+.kinetic .char[data-b]::after {
+  color: var(--kt-final);
+  -webkit-mask-image: var(--mb);
+  mask-image: var(--mb);
+}
+
+/* A soft bloom that travels with the wave. Each letter contributes one, and the
+   overlap of neighbours adds up to the continuous band seen in the reference.
+   A radial gradient, not filter: blur(), so it stays cheap to paint. */
+.kinetic .kt-bg {
+  display: none;
+  position: absolute;
+  inset: -0.30em -0.20em;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--kg, 0);
+  background: radial-gradient(
+    58% 52% at 50% 50%,
+    color-mix(in srgb, var(--kt-glow) 26%, transparent) 0%,
+    color-mix(in srgb, var(--kt-glow) 10%, transparent) 46%,
+    transparent 72%
+  );
+}
+.kinetic .char[data-g] > .kt-bg {
+  display: block;
+}
+
+/* Gradient headline accent, readable in both themes */
+.text-grad {
+  background-image: linear-gradient(90deg, var(--accent-soft), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+:root[data-theme="light"] .text-grad {
+  background-image: linear-gradient(90deg, var(--accent-soft), #0a9f6d);
+}
+
+/* Fades the CTA line pattern: bottom-up on phones, left-to-right on large screens */
+.cta-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+@media (min-width: 1024px) {
+  .cta-fade {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+}
