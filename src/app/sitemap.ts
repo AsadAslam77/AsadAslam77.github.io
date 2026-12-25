@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
+import { services } from "@/content/services";
 
 export const dynamic = "force-static";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-static";
 const lastUpdated = {
   home: "2026-12-25",
   contact: "2026-12-25",
+  services: "2026-12-25",
 } as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -25,5 +27,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    ...services.map((s) => ({
+      url: `${site.url}/services/${s.slug}/`,
+      lastModified: lastUpdated.services,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }

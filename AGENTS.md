@@ -31,11 +31,12 @@ npm run lint
 - PowerShell has no `touch`; use `New-Item path -ItemType File`.
 - Never run `npm audit fix --force` (it downgrades Firebase and eslint-config-next). `package.json` pins `overrides: { "@grpc/grpc-js": "1.14.6" }`.
 - Do not reintroduce `@tailwindcss/turbopack`. Tailwind runs through `postcss.config.mjs`.
+- `npm run typecheck` only works **after** a build: `tsconfig` includes `.next/types`, and `app/layout.tsx` uses the generated `LayoutProps` type. On a clean checkout a standalone `tsc` fails with "Cannot find name 'LayoutProps'", which is why CI runs `lint` then `build` (the build type-checks) and has no separate typecheck step.
 
 ## Branches and deployment
 
 - Work on **`asad-dev`**. Never commit straight to `main`.
-- Publish by opening a pull request `asad-dev` -> `main`. Merging runs `.github/workflows/deploy.yml` (Node 22, `npm ci`, `npm run build`, deploys `out/`).
+- Publish by opening a pull request `asad-dev` -> `main`. Merging runs `.github/workflows/deploy.yml` (Node 22, `npm ci`, `npm run lint`, `npm run build`, deploys `out/`).
 - GitHub Pages source must be **GitHub Actions**.
 - `public/CNAME` (`asaddev.me`) and `public/.nojekyll` must always exist, or the domain/styles break.
 - Commit style: conventional prefixes (`feat:`, `fix:`, `chore:`, `style:`, `perf:`, `content:`, `refactor:`).
@@ -56,7 +57,7 @@ When adding a new `NEXT_PUBLIC_*` variable, also add it to `deploy.yml` and tell
 This is a static site. Do not add: API routes, middleware, server actions, `getServerSideProps`, runtime image optimization, or dynamic routes without `generateStaticParams`.
 
 - `next.config.ts`: `output: "export"`, `images: { unoptimized: true }`, `trailingSlash: true`.
-- Internal URLs end with a slash: `/experience/`, `/contact/`.
+- Internal URLs end with a slash: `/contact/`, `/services/<slug>/`.
 - Metadata files (`sitemap.ts`, `robots.ts`) need `export const dynamic = "force-static"`.
 - Images are served exactly as uploaded: use compressed WebP/JPEG, always set `width`/`height`, and descriptive `alt`.
 - Backend work is client-side: Firestore writes + EmailJS from the browser.
@@ -67,33 +68,32 @@ This is a static site. Do not add: API routes, middleware, server actions, `getS
 src/
   app/
     layout.tsx            fonts, metadata template, theme script, JsonLd, Background, Header, Footer
-    page.tsx              home: Hero, Statement, Work, Services, Process
-    experience/page.tsx   /experience/
+    page.tsx              home: Hero, Statement, Work, Services, Process, About, Resume
     contact/page.tsx      /contact/
+    services/[slug]/page.tsx  /services/<slug>/ (5 pages, generateStaticParams)
     sitemap.ts robots.ts  force-static
     globals.css           design tokens + custom CSS (see below)
     icon.png apple-icon.png favicon.ico   (StackRise mark)
   components/
     layout/    Header, Footer, Container, Background, ThemeToggle
     brand/     Logo (real mark: public/images/logo-mark.png)
-    sections/  Hero, Statement, Work, ProjectStack, Services, Process, services/*
-    experience/ ExperienceHero, Timeline, TimelineRail, TimelineNode, ExperienceProjects, SkillsGrid
+    sections/  Hero, Statement, Work, ProjectStack, Services, Process, ProcessTimeline, About, Resume, CallToAction, services/ServiceShowcase
     contact/   ContactForm (client), ContactSidebar
     motion/    MotionProvider, RevealOnView, KineticText
-    seo/       JsonLd, ExperienceJsonLd
+    seo/       JsonLd
     ui/        Chip, TechIcon
   content/     ALL copy and data (see rules)
-  types/       project.ts, service.ts, experience.ts
+  types/       project.ts, service.ts
   lib/         firebase.ts, analytics.ts
 public/        CNAME, .nojekyll, og.png (1200x630), cv/Muhammad-Asad-CV.pdf, images/*
 ```
 
 ## Content rules
 
-- **All text, links and data live in `src/content/*.ts`**, not in JSX: `site.ts` (name, url, email, social links, SEO text, `cvUrl`, `ogImage`, `brand`), `hero.ts`, `statement.ts`, `projects.ts`, `services.ts`, `process.ts`, `experience.ts`, `contact.ts`, `footer.ts`.
+- **All text, links and data live in `src/content/*.ts`**, not in JSX: `site.ts` (name, url, email, social links, SEO text, `cvUrl`, `ogImage`, `brand`), `hero.ts`, `statement.ts`, `projects.ts`, `services.ts` (incl. `servicePage`), `process.ts`, `about.ts`, `resume.ts`, `contact.ts`, `footer.ts`.
 - Components render content; they do not hard-code it. One edit in a content file should update every place it appears.
 - Do not invent facts (numbers, clients, results). Unknown items use clear placeholders, never made-up claims.
-- `projects.ts` feeds both the home Work stack and the Experience projects grid.
+- `projects.ts` feeds the home Work stack. `services.ts` feeds the Services showcase, the five `/services/<slug>/` pages, the sitemap and the `makesOffer` JSON-LD.
 
 ## Design system
 
@@ -109,7 +109,7 @@ Defined in `src/app/globals.css` (tokens on `:root`, light theme on `:root[data-
 
 ### CSS gotchas
 
-- **Unlayered CSS in `globals.css` beats Tailwind utilities.** Custom classes (`.svc-title`, `.pv-box`, `.kinetic`, ...) win over utility classes on the same element. Keep rule **order** inside the Services and kinetic blocks; later rules override earlier ones at equal specificity.
+- **Unlayered CSS in `globals.css` beats Tailwind utilities.** Custom classes (`.kinetic`, `.glass`, `.card-solid`, ...) win over utility classes on the same element. Keep rule **order** inside the kinetic block; later rules override earlier ones at equal specificity.
 - Global `a` styles set link colours; use `!text-fg` / `!text-on-accent` on styled links/buttons.
 - Tailwind v4 uses individual `translate`, `scale`, `rotate` properties, so they compose with CSS animations that animate `transform`.
 - `section[id]` has `scroll-margin-top: 110px` for the sticky header.
@@ -117,9 +117,9 @@ Defined in `src/app/globals.css` (tokens on `:root`, light theme on `:root[data-
 
 ## What is built
 
-**Header**: full-width sticky bar, `Logo`, links (`/#work`, `/#services`, `/experience/`, `/contact/`), sliding theme switch, **Download CV** button (`site.cvUrl`). Mobile menu below `lg`.
+**Header**: full-width sticky bar, `Logo`, links (`/#work`, `/#services`, `/#about`, `/contact/`, defined in `Header.tsx`), sliding theme switch, **Download CV** button (`site.cvUrl`). Mobile menu below `lg`.
 
-**Hero**: StackRise-style: pill, three-line `<h1>` ("Hi, I'm Asad. I build websites, Shopify stores & apps."), CTAs (Explore My Work, Let's Talk; one row on mobile), tech strip, portrait composition with arcs, grid and floating Shopify/React/Next.js tiles. Portrait file `public/images/asad-portrait.png` (transparent PNG); if missing at build time a placeholder renders (`existsSync` check). Entrance animations are plain CSS (`.fade-up`, `.fade-left`) so the hero needs no JS.
+**Hero**: StackRise-style: pill, three-line `<h1>` ("Hi, I'm Asad. I build websites, Shopify stores & apps."), CTAs (Explore My Work, Let's Talk; one row on mobile), tech strip, portrait composition with arcs, grid and floating Shopify/React/Next.js tiles. Portrait file `public/images/asad-portrait.webp` (transparent WebP, 920x1152 - `hero.portrait.width/height` must match the real file); if missing at build time a placeholder renders (`existsSync` check). Entrance animations are plain CSS (`.fade-up`, `.fade-left`) so the hero needs no JS.
 
 **Statement**: two `KineticText` blocks - the `<h2>` headline, then the body copy as `as="p" tone="muted"`. Both use the same treatment (`font-display`, `uppercase`, `font-bold`, tight leading and tracking); the body is about half the size and settles into `--muted`, so hierarchy comes from scale and colour rather than a second typeface. Scroll-scrubbed (`scrub: true`), bidirectional **Bayer 4x4 dither wipe**: rest -> accent speckle builds -> **solid accent hold** -> foreground eats the accent -> settled, with a diagonal front across lines (`LAG`) and a soft accent bloom that travels with the wave. Stage timings were measured off a reference clip. GSAP/SplitType are imported lazily inside the effect. The real text stays once in the HTML (`<h2 aria-label>` for the heading, `.sr-only` span for the `<p>`, both beside an `aria-hidden` animated span). Reduced motion shows finished text. `.kinetic` must stay `display: block`: ResizeObserver reports a zero content box for non-replaced inline elements, so a re-wrap would never re-measure and the wave scatters into disconnected patches instead of one travelling front. Any change to the element's own box re-measures (a mobile address bar changes the viewport height, not the element's, so it does not fire).
 
@@ -128,18 +128,18 @@ Defined in `src/app/globals.css` (tokens on `:root`, light theme on `:root[data-
 
 **Work**: `ProjectStack`, sticky stacking cards (sticky `top` grows per card, previous cards scale down via `useScroll`). Cards are opaque (`card-solid`). Data from `content/projects.ts`.
 
-**Services**: one DOM, two layouts.
-- Desktop (`min-width:1024px` and `min-height:680px`): pinned, **scroll-driven**. A tall `.svc-track` with a sticky `.svc-sticky`; `ServiceTabs` tracks progress with `useScroll`, an amber dot springs between timeline nodes, panels crossfade (`data-state` before/active/after). Sizes tier by viewport height.
-- Smaller screens: all five services stacked with dividers.
-- Panels are server-rendered `<article>`s (all text in HTML for SEO). Previews are CSS mockups (`previews.tsx`, drawn at 732x520 and scaled via `.pv-*`); set `image` on a service to replace a mock with a real screenshot. Desktop/Tablet/Phone switcher lives in `PreviewStage` (client).
+**Services**: `Services` (server) renders `ServiceShowcase` (client) - a numbered `<ol>` of the five services. Hover or focus selects a row; desktop shows one shared sticky preview image that crossfades, phones show a small thumbnail per row. `Services` checks each `image` with `existsSync` at build time, so a missing file degrades to a coloured tile rather than a broken image. Every row title links to its detail page.
+
+The older pinned, scroll-driven Services layout (`ServiceTabs`, `ServicePanel`, `PreviewStage`, `previews`, `devices`, the `.svc-*` / `.pv-*` CSS and the CSS mock previews) was removed - do not reintroduce it.
+
+**/services/[slug]/**: five statically prerendered detail pages (`generateStaticParams` over `services`, required for static export). Each has `generateMetadata` (title, description, canonical, OG/Twitter), JSON-LD `Service` + `BreadcrumbList`, an `<h1>`, the `gets` list, the `stack` as `Chip`s, a CTA to `/contact/` and links to the other four services. Page copy lives in `servicePage` in `content/services.ts`. Adding a service to `content/services.ts` creates its page and sitemap entry automatically.
 
 **Process**: three steps (Talk, Quote, Build and deliver).
 
-**/experience/**: hero + "at a glance" card, jump links, **timeline** (scroll-linked amber dot that hops between nodes, nodes fill when reached, active card glows; `TimelineRail` measures `[data-tl-node]` and `[data-tl-item]`, `READING_LINE = 0.65` must match in `TimelineRail` and `TimelineNode`), projects grid, skills grid. Copy in `content/experience.ts`. JSON-LD: `ProfilePage` + breadcrumb + `Person`.
 
 **/contact/**: server-rendered page; `ContactForm` (client) validates, writes to Firestore collection `quotes` (fields: name, email, projectType, budget, timeline, message, createdAt), then sends an EmailJS notification (best effort), tracks `quote_submitted`. Honeypot field blocks bots. EmailJS template variables: `{{name}} {{email}} {{projectType}} {{budget}} {{timeline}} {{message}}`. JSON-LD: `ContactPage` + breadcrumb.
 
-**Footer** (shared via layout): CTA card ("Let's build something people use."), link columns (from `content/footer.ts`), glowing availability node, outlined wordmark (`--wordmark` token), bottom bar. The Experience page has no separate CTA; the footer is the only one.
+**Footer** (shared via layout): link columns (from `content/footer.ts`), glowing availability node, outlined wordmark (`--wordmark` token), bottom bar. The CTA card lives in its own `CallToAction` section. Footer service links point at the homepage anchors (`/#service-<slug>`), not the `/services/<slug>/` pages.
 
 ### Firestore rules (keep in sync with the form fields)
 
@@ -149,7 +149,7 @@ Visitors may only `create` a document in `quotes` with exactly the allowed field
 
 - One `<h1>` per page, `<h2>` per section, `<h3>` per card/item. Hero `<h1>` is "Hi, I'm Asad..."; the full name stays in the portrait caption, alt text, title and JSON-LD.
 - Every page exports `metadata`: `title` (layout template adds `| Muhammad Asad`), `description`, `alternates.canonical`, Open Graph and Twitter images (`/og.png`, 1200x630; the root layout sets `metadataBase`).
-- Structured data: root `JsonLd` (`WebSite`, `Person` with `alternateName` = brand, `makesOffer` from services); per-page JSON-LD on Experience and Contact.
+- Structured data: root `JsonLd` (`WebSite`, `Person` with `alternateName` = brand, `makesOffer` from services); per-page JSON-LD on Contact (`ContactPage`) and each service page (`Service` + `BreadcrumbList`).
 - New public pages must be added to `src/app/sitemap.ts` and linked from the header or footer.
 - Mock/placeholder text in previews is wrapped in `data-nosnippet` / `aria-hidden`.
 - External links: `target="_blank" rel="noopener noreferrer"`, descriptive link text.
@@ -175,16 +175,16 @@ Visitors may only `create` a document in `quotes` with exactly the allowed field
 
 - Real project screenshots in `public/images/projects/` (set `image` in `content/projects.ts`); currently dashed placeholders.
 - `GetUnityCodes.com` tech stack is empty in `projects.ts`; PetNove has no public link (shows "Private project"); Kodexl is not in `projects.ts` yet.
-- Experience bullets under EastWhiz are drafts; confirm with the owner and add real results.
 - `contactInfo.whatsapp` in `content/contact.ts` is empty (WhatsApp link hidden until set).
-- Confirm `public/cv/Muhammad-Asad-CV.pdf` and `public/images/asad-portrait.png` exist, otherwise buttons 404 / placeholder shows.
-- Verify no stale `#contact` anchors remain; "Contact"/"Hire me" links should go to `/contact/`.
+- Confirm `public/cv/Muhammad-Asad-CV.pdf` and `public/images/asad-portrait.webp` exist, otherwise buttons 404 / placeholder shows.
 - Case-study pages per project (SEO), IndexNow, restricting the Firebase API key to `asaddev.me/*` and `localhost:3000/*`.
+- `app/not-found.tsx` renders an empty fragment: the 404 page is blank.
+- `about.photo.src` (`/images/asad-about.webp`) does not exist yet, so About shows the monogram stand-in.
 - Bing Webmaster Tools (import from Google Search Console).
 
 ## Definition of done (before opening a PR)
 
-1. `npx tsc --noEmit` and `npm run build` pass with no errors or new warnings.
+1. `npm run lint` and `npm run build` pass with no errors or new warnings (the build type-checks; see the typecheck caveat under Commands).
 2. Checked in dark and light mode, at ~390px, ~768px and desktop width.
 3. Reduced-motion emulation shows no animation and nothing is hidden.
 4. New copy lives in `src/content`; new pages have metadata, a sitemap entry and a heading hierarchy.

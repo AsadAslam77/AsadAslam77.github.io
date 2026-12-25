@@ -24,9 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Gate the deploy: a type error or lint regression should fail here rather
-      # than ship, since `next build` tolerates both.
-      - run: npm run typecheck
+      # Lint gates the deploy. Do NOT add `npm run typecheck` here: tsconfig
+      # includes .next/types, and app/layout.tsx uses the generated LayoutProps
+      # type, which does not exist until `next build` has run. On a clean CI
+      # checkout a standalone tsc fails with "Cannot find name 'LayoutProps'".
+      # `next build` type-checks the project itself, so the build is the gate.
       - run: npm run lint
       - run: npm run build
         env:

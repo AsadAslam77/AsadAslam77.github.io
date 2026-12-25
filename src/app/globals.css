@@ -166,7 +166,7 @@ section[id] {
   .fade-up, .fade-soft, .fade-left, .glow-in { animation: none; }
 }
 
-/* ---------- Services ---------- */
+/* ---------- Preview surfaces ---------- */
 
 /* Preview frame (gradient border, dotted background, glow) */
 .gradient-frame {
@@ -183,192 +183,18 @@ section[id] {
   background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
-.preview-glow {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
-}
-.panel-in {
-  animation: fade-soft 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .panel-in { animation: none; }
-}
-
-/* Timeline nodes on the rail */
-.rail-node {
-  position: absolute;
-  left: 6px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid color-mix(in srgb, var(--muted) 55%, transparent);
-  transition: border-color 0.3s;
-}
-.rail-node-on {
-  border-color: var(--accent);
-}
-
-/* Preview frame sizing (the mock is drawn at 732x520 and scaled) */
-.pv-box { height: 360px; }
-.pv-design {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 732px;
-  height: 520px;
-  display: none;
-  transform-origin: top center;
-  translate: -50% 0;
-}
-@media (min-width: 768px) {
-  .pv-box { height: 478px; }
-  .pv-design { display: block; scale: 0.92; }
-}
-@media (min-width: 1024px) {
-  .pv-box { height: 411px; }
-  .pv-design { scale: 0.79; }
-}
-@media (min-width: 1280px) {
-  .pv-box { height: 520px; }
-  .pv-design { scale: 1; }
-}
-
-/* Service text sizes */
-.svc-title { font-size: 40px; }
-.svc-desc { font-size: 18px; }
-@media (min-width: 640px) {
-  .svc-title { font-size: 60px; }
-  .svc-desc { font-size: 20px; }
-}
-@media (min-width: 1280px) {
-  .svc-title { font-size: 72px; }
-}
-
-/* Stacked layout (phones, tablets, short windows): panels flow with dividers */
-.svc-rail { display: none; }
-.svc-panels > .svc-panel + .svc-panel {
-  margin-top: 40px;
-  padding-top: 40px;
-  border-top: 1px solid var(--glass-border);
-}
-
-/* Scroll-driven layout: desktop windows at least 680px tall */
-@media (min-width: 1024px) and (min-height: 680px) {
-  .svc-track { height: calc(var(--n) * 80svh + 100svh); }
-  .svc-sticky { position: sticky; top: 104px; height: calc(100svh - 128px); }
-  .svc-grid {
-    display: grid;
-    height: 100%;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 48px;
-  }
-  .svc-rail { display: block; align-self: center; }
-  .svc-panels { position: relative; height: 100%; }
-  .svc-panels > .svc-panel + .svc-panel { margin: 0; padding: 0; border: 0; }
-
-  .svc-panel {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      visibility 0s linear 0.5s;
-  }
-  .svc-panel[data-state="before"] { transform: translateY(-28px); }
-  .svc-panel[data-state="after"] { transform: translateY(28px); }
-  .svc-panel[data-state="active"] {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition-delay: 0.1s, 0.1s, 0s;
-  }
-
-  /* Everything must fit the screen height, so size by height too */
-  .svc-title { font-size: 48px; }
-  .svc-desc { font-size: 17px; }
-  .pv-box { height: 320px; }
-  .pv-design { scale: 0.62; }
-}
-@media (min-width: 1024px) and (min-height: 840px) {
-  .svc-title { font-size: 56px; }
-  .svc-desc { font-size: 18px; }
-  .pv-box { height: 411px; }
-  .pv-design { scale: 0.79; }
-}
-@media (min-width: 1280px) and (min-height: 680px) {
-  .svc-grid { grid-template-columns: 380px minmax(0, 1fr); gap: 72px; }
-}
-@media (min-width: 1280px) and (min-height: 960px) {
-  .svc-title { font-size: 64px; }
-  .pv-box { height: 520px; }
-  .pv-design { scale: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .svc-panel { transition: none; }
-}
 
 
-/* ---------- Services: motion ---------- */
-@keyframes rise {
-  from { opacity: 0; transform: translate3d(0, 22px, 0); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes pop {
-  from { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.96); }
-  to   { opacity: 1; transform: none; }
-}
+/* ---------- Floating tiles (hero) ---------- */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-10px); }
 }
-@keyframes ring {
-  0%, 100% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 22%, transparent); }
-  50%      { box-shadow: 0 0 0 12px color-mix(in srgb, var(--highlight) 5%, transparent); }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .float-slow { animation: float 6s ease-in-out infinite; }
-  .rail-pulse { animation: ring 2.4s ease-in-out infinite; }
 
-  /* Desktop scroll mode: the active service builds in piece by piece */
-  @media (min-width: 1024px) and (min-height: 680px) {
-    /* Wait until the section scrolls into view, so the first reveal isn't missed */
-    .svc-track[data-live="false"] .svc-panel[data-state="active"] > div > * {
-      opacity: 0;
-    }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > * {
-      animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(1) { animation-delay: 0.10s; }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(2) {
-      animation-name: fade-up;
-      animation-duration: 0.9s;
-      animation-delay: 0.16s;
-    }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(3) { animation-delay: 0.26s; }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(4) { animation-delay: 0.34s; }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(5) {
-      animation-name: pop;
-      animation-duration: 0.9s;
-      animation-delay: 0.42s;
-    }
-    .svc-track[data-live="true"] .svc-panel[data-state="active"] > div > :nth-child(6) { animation-delay: 0.55s; }
-  }
 
-  /* Phones and tablets: each stacked service fades up as it scrolls in */
-  @supports (animation-timeline: view()) {
-    @media not all and (min-width: 1024px) and (min-height: 680px) {
-      .svc-panel {
-        animation: fade-up linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 60%;
-      }
-    }
-  }
 }
 
 /* Lighter blur on phones: backdrop blur is costly on mobile GPUs */

@@ -1,5 +1,3 @@
-export type PreviewKind = "web" | "store" | "mobile" | "backend" | "ai";
-
 export type Service = {
   slug: string;
   title: string;
@@ -9,9 +7,7 @@ export type Service = {
   gets: string[];
   stack: string[];
   cta: { label: string; href: string };
-  preview: PreviewKind;
-  caption: [string, string];
-  image?: string; // a real screenshot replaces the mock preview, e.g. "/images/services/web.webp"
+  image?: string; // screenshot shown in the showcase and on /services/<slug>/, e.g. "/images/services/web-development.webp"
   imageAlt: string;
 };
 
