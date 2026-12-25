@@ -74,12 +74,12 @@ export default function Footer() {
         </div>
 
         {/* Decorative wordmark, hidden from screen readers and search */}
-        <div
+        {/* <div
           aria-hidden
           className="mt-14 select-none overflow-hidden whitespace-nowrap font-display text-[clamp(64px,15vw,190px)] font-bold leading-[0.85] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_var(--wordmark)]"
         >
           asaddev
-        </div>
+        </div> */}
 
         {/* Bottom bar */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--glass-border)] pt-6 font-mono text-xs uppercase tracking-[0.12em] text-muted">

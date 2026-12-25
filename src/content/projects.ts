@@ -15,25 +15,27 @@ export const projects: Project[] = [
     placeholder: "[Screenshot: wajood-home.png]",
   },
   {
-    slug: "getunitycodes",
-    title: "GetUnityCodes.com",
+    slug: "perfect-dairy-instrument",
+    title: "Perfect Dairy Instrument",
     category: "Web",
     description:
-      "A live marketplace for Unity game source code, with an admin panel for products, orders and users.",
+      "E-commerce storefront and custom admin dashboard for dairy farm machinery, spare parts, and nationwide service requests.",
     tech: [], // TODO: add the real tech stack
-    href: "https://getunitycodes.com",
-    hrefLabel: "getunitycodes.com",
-    imageAlt: "GetUnityCodes marketplace home page",
-    placeholder: "[Screenshot: getunitycodes-home.png]",
+    href: "https://perfect-dairy-equipments.vercel.app/",
+    hrefLabel: "https://perfect-dairy-equipments.vercel.app/",
+      image: "/images/projects/perfect-dairy-instruments.webp",
+    imageAlt: "Perfect Dairy Instrument marketplace home page",
+    placeholder: "[Screenshot:perfect-dairy-equipment.png]",
   },
   {
-    slug: "petnove",
-    title: "PetNove",
+    slug: "petnova",
+    title: "PetNova",
     category: "Mobile",
     description:
       "A pet care app with health tracking and AI product recommendations through Firebase Cloud Functions.",
     tech: ["Expo", "React Native", "Firebase", "OpenAI API"],
     // no href: shows as a private project until you add a link
+     image: "/images/projects/petnova-image.webp",
     imageAlt: "PetNove app weight tracking screen",
     placeholder: "[Screenshot: petnove-weight.png]",
   },
