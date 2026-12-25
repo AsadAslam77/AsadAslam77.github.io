@@ -9,10 +9,10 @@ export const hero = {
   secondaryCta: { label: "Let’s Talk", href: "/contact/" },
   tech: ["React", "Shopify", "Next.js", "TypeScript"],
   portrait: {
-    src: "/images/asad-portrait.png",
+    src: "/images/asad-portrait.webp",
     alt: "Muhammad Asad, full stack developer",
-    width: 900, // set these to your file's real pixel size
-    height: 1100,
+    width: 920, // the real pixel size of public/images/asad-portrait.webp
+    height: 1152,
   },
   caption: "Muhammad Asad · Full Stack Developer",
 } as const;

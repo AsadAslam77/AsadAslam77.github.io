@@ -32,12 +32,22 @@ export default function About() {
                   className="object-cover object-[50%_25%]"
                 />
               ) : (
-                <div
-                  aria-hidden
-                  data-nosnippet
-                  className="slot flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted"
-                >
-                  Add your photo at public{about.photo.src}
+                /* Stand-in until a photo is added. A branded monogram panel rather than
+                   build instructions, so the section still looks finished to a visitor.
+                   Decorative: the figcaption underneath carries the name. */
+                <div aria-hidden className="relative h-full w-full bg-[var(--card-bg)]">
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(120% 90% at 18% 112%, var(--blob-green), transparent 62%)",
+                    }}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="font-display text-[clamp(76px,19vw,160px)] font-bold leading-none tracking-[-0.07em] text-[var(--wordmark)]">
+                      MA
+                    </span>
+                  </div>
                 </div>
               )}
               <figcaption className="glass absolute bottom-4 left-4 rounded-full px-4 py-2 text-[13px] sm:text-sm">

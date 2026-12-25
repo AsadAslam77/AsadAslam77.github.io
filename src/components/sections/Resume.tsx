@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Container from "@/components/layout/Container";
 import RevealOnView from "@/components/motion/RevealOnView";
 import { resume } from "@/content/resume";

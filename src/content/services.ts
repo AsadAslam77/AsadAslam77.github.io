@@ -20,7 +20,7 @@ export const services: Service[] = [
     cta: { label: "Start a web project", href: "#contact" },
     preview: "web",
     caption: ["One codebase", "Every screen size →"],
-    image: "/images/services/web-development.png", 
+    image: "/images/services/web-development.webp", 
     imageAlt: "A website built with Next.js shown on desktop and phone",
   },
   {
@@ -35,7 +35,7 @@ export const services: Service[] = [
     cta: { label: "Plan a store", href: "#contact" },
     preview: "store",
     caption: ["Shopify and Hydrogen", "Ready to sell →"],
-      image: "/images/services/online-stores.png", 
+      image: "/images/services/online-stores.webp", 
     imageAlt: "An online store built on Shopify shown on desktop and phone",
   },
   {
@@ -54,7 +54,7 @@ export const services: Service[] = [
     cta: { label: "Discuss an app", href: "#contact" },
     preview: "mobile",
     caption: ["React Native and Expo", "iOS and Android →"],
-    image: "/images/services/mobile-apps.png",
+    image: "/images/services/mobile-apps.webp",
     imageAlt: "A mobile app built with React Native shown on two phones",
   },
   {
@@ -69,7 +69,7 @@ export const services: Service[] = [
     cta: { label: "Build a dashboard", href: "#contact" },
     preview: "backend",
     caption: ["Firebase and Node.js", "Built for your team →"],
-    image: "/images/services/backends-admin-panels.png",
+    image: "/images/services/backends-admin-panels.webp",
     imageAlt: "An admin dashboard with a sidebar, charts and a data table",
   },
   {
@@ -88,7 +88,7 @@ export const services: Service[] = [
     cta: { label: "Add AI to my product", href: "#contact" },
     preview: "ai",
     caption: ["OpenAI API", "Inside your product →"],
-     image: "/images/services/ai-features.png", 
+     image: "/images/services/ai-features.webp", 
     imageAlt: "An AI assistant suggesting products in a chat interface",
   },
 ];

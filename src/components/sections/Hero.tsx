@@ -104,7 +104,7 @@ export default function Hero() {
           />
         ) : (
           <div className="slot absolute bottom-0 left-1/2 z-10 flex h-[84%] w-[66%] -translate-x-1/2 items-end justify-center rounded-[40px] p-6 text-center text-sm text-muted">
-            Add your transparent portrait at public/images/asad-portrait.png
+            Add your transparent portrait at public/images/asad-portrait.webp
           </div>
         )}
 

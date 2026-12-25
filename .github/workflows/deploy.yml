@@ -24,6 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Gate the deploy: a type error or lint regression should fail here rather
+      # than ship, since `next build` tolerates both.
+      - run: npm run typecheck
+      - run: npm run lint
       - run: npm run build
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}

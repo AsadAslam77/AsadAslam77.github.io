@@ -45,8 +45,12 @@ export default function ServiceTabs({
   const fill = useTransform(pos, (v) => v / (n - 1));
 
   useMotionValueEvent(scrollYProgress, "change", (p) => setActive(indexAt(p)));
+  // Catch up to the scroll position the page loaded at (refresh, or a #services deep
+  // link). Deferred a frame so it runs after layout settles rather than cascading a
+  // second render synchronously out of the effect body.
   useEffect(() => {
-    setActive(indexAt(scrollYProgress.get()));
+    const id = requestAnimationFrame(() => setActive(indexAt(scrollYProgress.get())));
+    return () => cancelAnimationFrame(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
